@@ -62,6 +62,7 @@ def load_data():
     df = df.dropna(subset=["PERIODO"])
     df["PERIODO"] = df["PERIODO"].astype(int)
 
+    # Ajuste estimado por una diferencia de escala en los datos de 2023.
     df.loc[df["PERIODO"] == 2023, "QRESIDUOS_DOM"] /= 10
 
     df["DEPARTAMENTO"] = df["DEPARTAMENTO"].map(sin_tildes)
@@ -69,6 +70,11 @@ def load_data():
 
 
 df = load_data()
+st.info(
+    "En 2023, los residuos domiciliarios se dividen entre 10 porque los datos "
+    "originales parecen tener un error de escala. Es una corrección estimada. "
+    "El total se obtiene sumando los residuos domiciliarios y no domiciliarios."
+)
 departamentos = sorted(df["DEPARTAMENTO"].unique())
 periodos = sorted(df["PERIODO"].unique())
 lima = ["LIMA"] if "LIMA" in departamentos else departamentos[:1]
@@ -130,14 +136,14 @@ if seccion == "Composición por año":
     no_dom = df_p["QRESIDUOS_NO_DOM"].sum()
     total = dom + no_dom
 
-    pct_dom = dom / total * 100
-    pct_no_dom = no_dom / total * 100
+    pct_dom = dom / total * 100 if total else 0
+    pct_no_dom = no_dom / total * 100 if total else 0
 
     st.subheader(f"Composición de los residuos municipales - {periodo}")
     st.caption(
         "Muestra qué porcentaje de los residuos del año elegido es domiciliario "
-        "y cuál no domiciliario. En este archivo la proporción es de unos 70% "
-        "y 30% todos los años."
+        "y cuál no domiciliario. El porcentaje se calcula sobre la suma de "
+        "ambos tipos; para 2023 se utiliza el ajuste indicado arriba."
     )
 
     c1, c2, c3 = st.columns(3)
@@ -385,8 +391,8 @@ elif seccion == "Dispersión por distrito":
 
     st.subheader(f"Gráfico de dispersión por distrito ({depto_disp}) - {periodo}")
     st.caption(
-        "Cada punto es un distrito del departamento elegido: a más población, "
-        "suele haber más residuos. El color indica la provincia."
+        "Cada punto representa un distrito del departamento elegido. El eje "
+        "horizontal muestra la población total y el color indica la provincia."
     )
 
     df_disp = df_p[df_p["DEPARTAMENTO"] == depto_disp].copy()
@@ -482,17 +488,19 @@ else:
     st.subheader(titulo)
     st.caption(
         "Kilogramos de residuos domiciliarios por habitante urbano al día. "
-        "La línea roja marca el promedio nacional."
+        "El promedio tiene en cuenta la población urbana de cada distrito. "
+        "La línea roja muestra el promedio nacional de los distritos con datos válidos."
     )
 
     pc = gpc_por_nivel(datos_nivel, columna)
-    nacional = gpc_por_nivel(df_p.assign(NACIONAL="Perú"), "NACIONAL")["GPC"].iloc[0]
+    pc_nacional = gpc_por_nivel(df_p.assign(NACIONAL="Perú"), "NACIONAL")
 
-    if pc.empty:
+    if pc.empty or pc_nacional.empty:
         st.info("No hay datos de generación per cápita para esta selección.")
     else:
+        nacional = pc_nacional["GPC"].iloc[0]
         pc["COMPARACION"] = pc["GPC"].apply(
-            lambda v: "Sobre el promedio nacional" if v >= nacional
+            lambda v: "Igual o superior al promedio nacional" if v >= nacional
             else "Bajo el promedio nacional"
         )
         pc["ETIQUETA"] = pc["GPC"].map("{:.2f}".format)
@@ -504,7 +512,7 @@ else:
             orientation="h",
             color="COMPARACION",
             text="ETIQUETA",
-            color_discrete_map={"Sobre el promedio nacional": "#2E8B57",
+            color_discrete_map={"Igual o superior al promedio nacional": "#2E8B57",
                                 "Bajo el promedio nacional": "#A8D5BA"},
             category_orders={columna: pc[columna].tolist()},
             hover_data={"COMPARACION": False, "ETIQUETA": False,
@@ -533,4 +541,4 @@ else:
         st.plotly_chart(fig_pc, use_container_width=True)
 
 st.markdown("---")
-st.caption("Fuente: Base de datos de residuos municipales. Elaboración propia.")
+st.caption("Fuente: Base de datos de residuos municipales.")
