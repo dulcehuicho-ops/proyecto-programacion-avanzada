@@ -26,11 +26,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("Residuos Municipales en el Perú")
-st.markdown(
-    "Aplicación interactiva desarrollada para el curso de "
-    "Programación Avanzada - UPCH. Analiza la generación anual de "
-    "residuos municipales a nivel nacional."
-)
 st.header("Análisis Estadístico a Nivel Nacional")
 
 
