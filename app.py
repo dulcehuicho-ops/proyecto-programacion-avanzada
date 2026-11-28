@@ -10,6 +10,21 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown("""
+<style>
+    .block-container { padding-top: 2rem; }
+    [data-testid="stCaptionContainer"] p { color: inherit; opacity: 1; }
+    div[role="radiogroup"] label {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+    }
+    div[role="radiogroup"] label:has(input:checked) {
+        border-color: #e94b4b;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 st.title("Residuos Municipales en el Perú")
 st.markdown(
     "Aplicación interactiva desarrollada para el curso de "
@@ -18,7 +33,6 @@ st.markdown(
 )
 
 st.header("Análisis Estadístico a Nivel Nacional")
-st.markdown("---")
 
 
 def a_numero(serie):
@@ -114,9 +128,8 @@ SECCIONES = [
     "Generación per cápita"
 ]
 iniciar("seccion", SECCIONES[0])
-seccion = st.radio("Seleccione la pestaña:", SECCIONES,
+seccion = st.radio("Seleccione un análisis:", SECCIONES,
                    horizontal=True, key="seccion")
-st.markdown("---")
 
 # ==================================================================
 # 1. COMPOSICIÓN POR AÑO
