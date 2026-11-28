@@ -31,14 +31,6 @@ st.markdown(
     "Programación Avanzada - UPCH. Analiza la generación anual de "
     "residuos municipales a nivel nacional."
 )
-st.info(
-    "Datos de 2023: los residuos domiciliarios se dividen entre 10 como "
-    "ajuste estimado de escala. Los totales de la aplicación se calculan "
-    "sumando los residuos domiciliarios ajustados y los no domiciliarios. "
-    "En Asunción, Amazonas, esa suma difiere del total municipal registrado "
-    "en el archivo. No se ha confirmado cuál es el valor correcto."
-)
-
 st.header("Análisis Estadístico a Nivel Nacional")
 
 
