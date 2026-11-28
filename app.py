@@ -136,8 +136,8 @@ if seccion == "Composición por año":
 
     st.subheader(f"Composición de los residuos municipales - {periodo}")
     st.caption(
-        "Muestra qué porcentaje de los residuos del año elegido es domiciliario "
-        "y cuál no domiciliario."
+        "Muestra la cantidad y el porcentaje de residuos domiciliarios y no "
+        "domiciliarios generados en el Perú durante el año seleccionado."
     )
 
     c1, c2, c3 = st.columns(3)
@@ -222,8 +222,8 @@ elif seccion == "Ranking de departamentos":
 
     st.subheader(f"Departamentos con más residuos municipales - {periodo}")
     st.caption(
-        "Compara cuántas toneladas generó cada departamento en el año elegido. "
-        "Los 10 primeros se resaltan en verde oscuro."
+        "Muestra la cantidad de residuos municipales generados por departamento "
+        "y su porcentaje del total nacional en el año seleccionado."
     )
 
     if mostrar == "Todos":
@@ -295,9 +295,9 @@ elif seccion == "Evolución por departamento":
 
     st.subheader("Evolución histórica por departamento")
     st.caption(
-        f"Muestra cómo cambió el total de residuos de cada departamento entre "
-        f"{df['PERIODO'].min()} y {df['PERIODO'].max()}. Con la escala "
-        f"logarítmica (barra lateral) se distinguen mejor los departamentos pequeños."
+        f"Muestra cómo cambió la cantidad anual de residuos municipales "
+        f"en los departamentos seleccionados entre {df['PERIODO'].min()} "
+        f"y {df['PERIODO'].max()}."
     )
 
     if not seleccion:
@@ -385,8 +385,8 @@ elif seccion == "Dispersión por distrito":
 
     st.subheader(f"Gráfico de dispersión por distrito ({depto_disp}) - {periodo}")
     st.caption(
-        "Cada punto representa un distrito del departamento elegido. El eje "
-        "horizontal muestra la población total y el color indica la provincia."
+        "Muestra la relación entre la población total y la cantidad de residuos "
+        "generados en los distritos del departamento y año seleccionados."
     )
 
     df_disp = df_p[df_p["DEPARTAMENTO"] == depto_disp].copy()
@@ -481,9 +481,9 @@ else:
         columna = "DISTRITO"
     st.subheader(titulo)
     st.caption(
-        "Kilogramos de residuos domiciliarios por habitante urbano al día. "
-        "El promedio tiene en cuenta la población urbana de cada distrito. "
-        "La línea roja muestra el promedio nacional de los distritos con datos válidos."
+        "Muestra los kilogramos de residuos domiciliarios generados por "
+        "habitante urbano al día y permite compararlos con el promedio nacional. "
+        "Los promedios consideran la población urbana de cada distrito."
     )
 
     pc = gpc_por_nivel(datos_nivel, columna)
