@@ -70,11 +70,6 @@ def load_data():
 
 
 df = load_data()
-st.info(
-    "En 2023, los residuos domiciliarios se dividen entre 10 porque los datos "
-    "originales parecen tener un error de escala. Es una corrección estimada. "
-    "El total se obtiene sumando los residuos domiciliarios y no domiciliarios."
-)
 departamentos = sorted(df["DEPARTAMENTO"].unique())
 periodos = sorted(df["PERIODO"].unique())
 lima = ["LIMA"] if "LIMA" in departamentos else departamentos[:1]
@@ -131,6 +126,8 @@ if seccion == "Composición por año":
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
                          "per_comp", periodos[-1])
     df_p = df[df["PERIODO"] == periodo]
+    if periodo == 2023:
+        st.info("En 2023, los residuos domiciliarios se dividen entre 10 por una posible diferencia de escala en los datos originales. Es una corrección estimada.")
 
     dom = df_p["QRESIDUOS_DOM"].sum()
     no_dom = df_p["QRESIDUOS_NO_DOM"].sum()
@@ -142,8 +139,7 @@ if seccion == "Composición por año":
     st.subheader(f"Composición de los residuos municipales - {periodo}")
     st.caption(
         "Muestra qué porcentaje de los residuos del año elegido es domiciliario "
-        "y cuál no domiciliario. El porcentaje se calcula sobre la suma de "
-        "ambos tipos; para 2023 se utiliza el ajuste indicado arriba."
+        "y cuál no domiciliario."
     )
 
     c1, c2, c3 = st.columns(3)
@@ -193,6 +189,8 @@ elif seccion == "Ranking de departamentos":
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
                          "per_rank", periodos[-1])
     df_p = df[df["PERIODO"] == periodo]
+    if periodo == 2023:
+        st.info("En 2023, los residuos domiciliarios se dividen entre 10 por una posible diferencia de escala en los datos originales. Es una corrección estimada.")
 
     ranking = (
         df_p.assign(TOTAL=df_p["QRESIDUOS_DOM"] + df_p["QRESIDUOS_NO_DOM"])
@@ -299,6 +297,7 @@ elif seccion == "Evolución por departamento":
         key="log_evo"
     )
 
+    st.caption("Para 2023, los residuos domiciliarios se dividieron entre 10 por una posible diferencia de escala en los datos originales. Es una corrección estimada.")
     st.subheader("Evolución histórica por departamento")
     st.caption(
         f"Muestra cómo cambió el total de residuos de cada departamento entre "
@@ -373,6 +372,8 @@ elif seccion == "Dispersión por distrito":
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
                          "per_disp", periodos[-1])
     df_p = df[df["PERIODO"] == periodo]
+    if periodo == 2023:
+        st.info("En 2023, los residuos domiciliarios se dividen entre 10 por una posible diferencia de escala en los datos originales. Es una corrección estimada.")
 
     depto_disp = elegir_uno(
         "Departamento para dispersión distrital:",
