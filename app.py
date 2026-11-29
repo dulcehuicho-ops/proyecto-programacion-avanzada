@@ -82,9 +82,6 @@ departamentos = sorted(df["DEPARTAMENTO"].unique())
 periodos = sorted(df["PERIODO"].unique())
 lima = ["LIMA"] if "LIMA" in departamentos else departamentos[:1]
 
-# ------------------------------------------------------------------
-# Para que cada pestaña recuerde sus filtros al cambiar de pestaña
-# ------------------------------------------------------------------
 CLAVES = [
     "seccion",
     "per_comp",
@@ -105,15 +102,11 @@ def iniciar(clave, valor):
 
 def elegir_uno(titulo, opciones, clave, inicial):
     iniciar(clave, inicial)
-    # si lo guardado ya no existe en la lista, vuelve a la primera opción
     if opciones and st.session_state[clave] not in opciones:
         st.session_state[clave] = opciones[0]
     return st.sidebar.selectbox(titulo, opciones, key=clave)
 
 
-# ------------------------------------------------------------------
-# Menú de pestañas (el filtro de la izquierda cambia según la pestaña)
-# ------------------------------------------------------------------
 SECCIONES = [
     "Composición por año",
     "Ranking de departamentos",
