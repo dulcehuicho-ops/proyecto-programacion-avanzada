@@ -70,7 +70,6 @@ def load_data():
     df = df.dropna(subset=["PERIODO"])
     df["PERIODO"] = df["PERIODO"].astype(int)
 
-    # Ajuste estimado por una diferencia de escala en los datos de 2023.
     df.loc[df["PERIODO"] == 2023, "QRESIDUOS_DOM"] /= 10
 
     df["DEPARTAMENTO"] = df["DEPARTAMENTO"].map(sin_tildes)
@@ -118,9 +117,6 @@ iniciar("seccion", SECCIONES[0])
 seccion = st.radio("Seleccione un análisis:", SECCIONES,
                    horizontal=True, key="seccion")
 
-# ==================================================================
-# 1. COMPOSICIÓN POR AÑO
-# ==================================================================
 if seccion == "Composición por año":
     st.sidebar.header("Filtros: Composición")
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
@@ -134,7 +130,7 @@ if seccion == "Composición por año":
     pct_dom = dom / total * 100 if total else 0
     pct_no_dom = no_dom / total * 100 if total else 0
 
-    st.subheader(f"Composición de los residuos municipales - {periodo}")
+    st.subheader("Composición de los residuos municipales por año")
     st.caption(
         "Muestra la cantidad y el porcentaje de residuos domiciliarios y no "
         "domiciliarios generados en el Perú durante el año seleccionado."
@@ -179,9 +175,6 @@ if seccion == "Composición por año":
         st.pyplot(fig)
         plt.close(fig)
 
-# ==================================================================
-# 2. RANKING DE DEPARTAMENTOS
-# ==================================================================
 elif seccion == "Ranking de departamentos":
     st.sidebar.header("Filtros: Ranking")
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
@@ -220,7 +213,7 @@ elif seccion == "Ranking de departamentos":
             ranking.iloc[0]["DEPARTAMENTO"]
         )
 
-    st.subheader(f"Departamentos con más residuos municipales - {periodo}")
+    st.subheader("Ranking de generación de residuos por departamento")
     st.caption(
         "Muestra la cantidad de residuos municipales generados por departamento "
         "y su porcentaje del total nacional en el año seleccionado."
@@ -270,9 +263,6 @@ elif seccion == "Ranking de departamentos":
 
         st.plotly_chart(fig_rank, use_container_width=True)
 
-# ==================================================================
-# 3. EVOLUCIÓN POR DEPARTAMENTO
-# ==================================================================
 elif seccion == "Evolución por departamento":
     st.sidebar.header("Filtros: Evolución")
 
@@ -293,7 +283,7 @@ elif seccion == "Evolución por departamento":
         key="log_evo"
     )
 
-    st.subheader("Evolución histórica por departamento")
+    st.subheader("Evolución histórica de los residuos municipales por departamento")
     st.caption(
         f"Muestra cómo cambió la cantidad anual de residuos municipales "
         f"en los departamentos seleccionados entre {df['PERIODO'].min()} "
@@ -359,9 +349,6 @@ elif seccion == "Evolución por departamento":
 
         st.plotly_chart(fig_ev, use_container_width=True)
 
-# ==================================================================
-# 4. DISPERSIÓN POR DISTRITO
-# ==================================================================
 elif seccion == "Dispersión por distrito":
     st.sidebar.header("Filtros: Dispersión")
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
@@ -383,7 +370,7 @@ elif seccion == "Dispersión por distrito":
         "Total (Domiciliarios + No domiciliarios)"
     )
 
-    st.subheader(f"Gráfico de dispersión por distrito ({depto_disp}) - {periodo}")
+    st.subheader("Relación entre la población y la generación de residuos por distrito")
     st.caption(
         "Muestra la relación entre la población total y la cantidad de residuos "
         "generados en los distritos del departamento y año seleccionados."
@@ -441,9 +428,6 @@ elif seccion == "Dispersión por distrito":
 
         st.plotly_chart(fig_disp, use_container_width=True)
 
-# ==================================================================
-# 5. GENERACIÓN PER CÁPITA
-# ==================================================================
 else:
     st.sidebar.header("Filtros: Per cápita")
     periodo = elegir_uno("Seleccione el periodo (Año):", periodos,
@@ -466,20 +450,16 @@ else:
                              provincias_dep[0] if provincias_dep else None)
 
     if nivel == "Departamentos":
-        titulo = f"Generación per cápita domiciliaria por departamento - {periodo}"
         datos_nivel = df_p
         columna = "DEPARTAMENTO"
     elif nivel == "Provincias":
-        titulo = f"Generación per cápita domiciliaria por provincia de {dep_pc} - {periodo}"
         datos_nivel = df_p[df_p["DEPARTAMENTO"] == dep_pc]
         columna = "PROVINCIA"
     else:
-        titulo = (f"Generación per cápita domiciliaria por distrito de "
-                  f"{prov_pc} ({dep_pc}) - {periodo}")
         datos_nivel = df_p[(df_p["DEPARTAMENTO"] == dep_pc)
                            & (df_p["PROVINCIA"] == prov_pc)]
         columna = "DISTRITO"
-    st.subheader(titulo)
+    st.subheader("Generación per cápita domiciliaria")
     st.caption(
         "Muestra los kilogramos de residuos domiciliarios generados por "
         "habitante urbano al día y permite compararlos con el promedio nacional. "
